@@ -1200,7 +1200,8 @@ test('fullscreen Runtime uses compact branded shell while preserving History, Al
 
   const toolbarBox = await toolbar.boundingBox();
   expect(toolbarBox).not.toBeNull();
-  expect(toolbarBox!.width).toBeLessThanOrEqual(150);
+  await expect(toolbar.getByRole('button', { name: 'Relatórios' })).toBeVisible();
+  expect(toolbarBox!.width).toBeLessThanOrEqual(164);
 
   await fullscreen.click();
   await expect(runtime).toHaveAttribute('data-runtime-fullscreen', 'true');

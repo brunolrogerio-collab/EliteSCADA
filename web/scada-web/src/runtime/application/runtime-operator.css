@@ -254,6 +254,10 @@
   z-index: 25;
 }
 .runtime-operator-overlay[hidden] { display: none; }
+.runtime-operator-bar ~ .runtime-operator-overlay {
+  grid-row: 2;
+  top: 4px;
+}
 .runtime-operator-overlay-header {
   min-height: 38px;
   display: flex;

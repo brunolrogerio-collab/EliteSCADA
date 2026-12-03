@@ -41,15 +41,8 @@ import {
   updateReportSection
 } from './reportDesignerModel';
 import { EditorPanelToggle } from '../visual-editor/VisualEditorRegionToggle';
+import { readReportPanels, saveReportPanels, type ReportPanel } from './reportPanelPreferences';
 import './report-designer.css';
-
-type ReportPanel = 'list' | 'left' | 'right';
-const panelPreference = 'scadivo.engineering.reportDesigner.panels.v1';
-function readPanels(): Record<ReportPanel, boolean> {
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(panelPreference) ?? '{}'); } catch { /* Browser storage is optional. */ }
-  return { list: saved?.list !== false, left: saved?.left !== false, right: saved?.right !== false };
-}
 
 type ReportDesignerWorkspaceProps = {
   snapshot: EngineeringSnapshot;
@@ -66,14 +59,14 @@ const A4_LANDSCAPE_WIDTH_MM = 297;
 
 export function ReportDesignerWorkspace({ snapshot, locale, onApplied }: ReportDesignerWorkspaceProps) {
   const text = useMemo(() => copy(locale), [locale]);
-  const [panels, setPanels] = useState(readPanels);
+  const [panels, setPanels] = useState(readReportPanels);
   function panelToggle(panel: ReportPanel, name: string) {
     const action = panels[panel] ? (locale === 'en' ? 'Hide' : 'Ocultar') : (locale === 'en' ? 'Show' : 'Mostrar');
     return <EditorPanelToggle label={`${action} ${name}`} expanded={panels[panel]} right={panel === 'right'}
       testId={`report-panel-${panel}-toggle`} controls={`report-panel-${panel}`} onToggle={() => {
         const next = { ...panels, [panel]: !panels[panel] };
         setPanels(next);
-        try { localStorage.setItem(panelPreference, JSON.stringify(next)); } catch { /* Keep the session preference. */ }
+        saveReportPanels(next);
       }}/>;
   }
   const updateMetadata = (key: string, value: string) => updateDraft(current => ({ ...current, metadata: {...current.metadata, [key]: value} }));

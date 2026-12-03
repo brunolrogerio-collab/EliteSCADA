@@ -1217,7 +1217,7 @@ public sealed class EngineeringRuntimeCoordinator : IEngineeringRuntimeCoordinat
                 Message: FormattableString.Invariant($"{target.Name}: [{alarm.Minimum:G}, {alarm.Maximum:G}]"),
                 AlarmClass: "Intelligence",
                 ActivationDelay: TimeSpan.FromSeconds(alarm.PersistenceSeconds),
-                LocationId: equipment.LocationId, EquipmentId: equipment.Id);
+                EquipmentId: equipment.Id);
 
             state.Alarms.RegisterConditional(definition, predicates.Select(item => item.TagId).ToHashSet(),
                 () => state.EventGate.ForwardingEnabled && _industrialEffectAuthority() &&

@@ -115,6 +115,7 @@ public sealed class EngineeringRuntimeInternalMemoryIntegrationTests
         var targetId = Guid.NewGuid();
         var conditionId = Guid.NewGuid();
         var equipmentId = Guid.NewGuid();
+        var locationId = Guid.NewGuid();
         var assignmentId = Guid.NewGuid();
         var profileId = Guid.NewGuid();
         var package = ServerPackage(targetId, 5);
@@ -125,7 +126,8 @@ public sealed class EngineeringRuntimeInternalMemoryIntegrationTests
         package = package with
         {
             Tags = [.. package.Tags, condition],
-            Equipment = [new(equipmentId, "Plant.Pump01", "Pump 01")],
+            Locations = [new(locationId, "Station")],
+            Equipment = [new(equipmentId, "Plant.Pump01", "Pump 01", LocationId: locationId)],
             AssetProcessIntelligence = new(3,
                 Assignments: [new(assignmentId, equipmentId, profileId)],
                 OperatingContextProfiles: [new(Guid.NewGuid(), "pumping", "Pumping", assignmentId, 1,
@@ -149,6 +151,8 @@ public sealed class EngineeringRuntimeInternalMemoryIntegrationTests
         Assert.True((await runtime.ActivateAsync("eee", 1, package)).Activated);
         var alarm = Assert.Single(runtime.AlarmDefinitions());
         Assert.Equal("Intelligence", alarm.Area);
+        Assert.Equal(equipmentId, alarm.EquipmentId);
+        Assert.Null(alarm.LocationId);
         Assert.Equal(targetId, alarm.TagId);
 
         await runtime.WriteAsync(targetId, 9);
